@@ -5,12 +5,12 @@ enum Tool: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .arrow: return "Стрелка"
-        case .ellipse: return "Эллипс"
-        case .rect: return "Прямоугольник"
-        case .roundRect: return "Скруглённый прямоугольник"
-        case .text: return "Текст"
-        case .blur: return "Размытие"
+        case .arrow: return "Arrow"
+        case .ellipse: return "Ellipse"
+        case .rect: return "Rectangle"
+        case .roundRect: return "Rounded rectangle"
+        case .text: return "Text"
+        case .blur: return "Blur"
         }
     }
 }
@@ -19,7 +19,7 @@ enum Ink: Int, CaseIterable {
     case red, yellow, green, blue, black, white
 
     var title: String {
-        ["Красный", "Жёлтый", "Зелёный", "Синий", "Чёрный", "Белый"][rawValue]
+        ["Red", "Yellow", "Green", "Blue", "Black", "White"][rawValue]
     }
 
     var color: NSColor {
@@ -65,7 +65,7 @@ final class BaseImage {
     /// Scale of line widths and fonts: follows Retina density and very large images.
     var unit: CGFloat { max(pixelsPerPoint, max(size.width, size.height) / 1800) }
 
-    /// The source colour space when it can be drawn into, sRGB otherwise.
+    /// The source color space when it can be drawn into, sRGB otherwise.
     lazy var space: CGColorSpace = {
         if let own = cg.colorSpace, own.model == .rgb,
            CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,

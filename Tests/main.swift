@@ -87,7 +87,7 @@ func savePNG(_ image: CGImage, _ name: String) {
     try! data.write(to: URL(fileURLWithPath: "\(outputDirectory)/\(name)"))
 }
 
-// MARK: - Clipboard keeps pixels, size, DPI and colour profile
+// MARK: - Clipboard keeps pixels, size, DPI and color profile
 
 for dpi in [CGFloat(72), 144] {
     let board = NSPasteboard.withUniqueName()
@@ -129,7 +129,7 @@ let samples: [Item] = [
     item(.ellipse, (100, 100), (300, 250), ink: .blue),
     item(.rect, (100, 100), (300, 250), ink: .green),
     item(.roundRect, (100, 100), (300, 250), ink: .yellow),
-    item(.text, (100, 300), (100, 300), ink: .white, text: "Привет, Żółć\nвторая строка"),
+    item(.text, (100, 300), (100, 300), ink: .white, text: "Привет, Żółć\nsecond line"),  // non-Latin glyphs on purpose
 ]
 for sample in samples {
     let out = Renderer.flatten(plain, [sample])!
@@ -310,15 +310,15 @@ check(items.count == 4, "redo removes it again")
 key(23)
 click(150, 450)
 check(canvas.tool == .text && canvas.editor != nil, "text tool opens an editor")
-canvas.editor?.insertText("Вот тут", replacementRange: NSRange(location: NSNotFound, length: 0))
+canvas.editor?.insertText("Look here", replacementRange: NSRange(location: NSNotFound, length: 0))
 _ = canvas.textView(canvas.editor!, doCommandBy: #selector(NSResponder.insertNewline(_:)))
-check(canvas.editor == nil && items.count == 5 && items[4].text == "Вот тут", "Enter finishes the label")
+check(canvas.editor == nil && items.count == 5 && items[4].text == "Look here", "Enter finishes the label")
 
 click(170, 450, count: 2)
-check(canvas.editor?.string == "Вот тут", "double click edits the label")
+check(canvas.editor?.string == "Look here", "double click edits the label")
 canvas.editor?.insertText("!", replacementRange: NSRange(location: NSNotFound, length: 0))
 click(700, 450)
-check(canvas.editor == nil && items.count == 5 && items[4].text == "Вот тут!",
+check(canvas.editor == nil && items.count == 5 && items[4].text == "Look here!",
       "click elsewhere finishes, without starting a new label")
 
 click(700, 450)
@@ -327,16 +327,16 @@ check(items.count == 5, "an empty label is dropped")
 
 click(170, 450)
 canvas.setInk(.blue)
-check(canvas.selection == 4 && items[4].ink == .blue, "colour applies to the selected mark")
+check(canvas.selection == 4 && items[4].ink == .blue, "color applies to the selected mark")
 canvas.changeSize(by: 1)
 check(items[4].size == Sizes.initial + 1, "size applies to the selected mark")
 for _ in 0..<10 { canvas.changeSize(by: 1) }
 check(items[4].size == Sizes.factors.count - 1, "size is capped")
 canvas.changeSize(by: -3)
 check(defaults.integer(forKey: "ink") == Ink.blue.rawValue && defaults.object(forKey: "size") != nil,
-      "colour and size are remembered")
+      "color and size are remembered")
 key(48)
-check(canvas.ink == .black, "Tab goes to the next colour")
+check(canvas.ink == .black, "Tab goes to the next color")
 
 key(22)
 drag((550, 380), (720, 440))
@@ -361,7 +361,7 @@ check(result?.size == screenshot.size && difference(result!.cg, screenshot.cg).c
 
 key(23)
 click(300, 60)
-canvas.editor?.insertText("перед копированием", replacementRange: NSRange(location: NSNotFound, length: 0))
+canvas.editor?.insertText("before copying", replacementRange: NSRange(location: NSNotFound, length: 0))
 let before = items.count
 canvas.editor?.copy(nil)
 check(copied == 2 && canvas.editor == nil && items.count == before + 1,
@@ -433,7 +433,7 @@ for tool: UInt16 in [19, 21, 22] {
 
 key(23)
 click(300, 450)
-canvas.editor?.insertText("Растяни меня", replacementRange: NSRange(location: NSNotFound, length: 0))
+canvas.editor?.insertText("Stretch me", replacementRange: NSRange(location: NSNotFound, length: 0))
 canvas.commitText()
 let label = items.last!
 let unit = canvas.history.present!.base.unit
@@ -534,9 +534,9 @@ let demo: [Item] = [
     item(.arrow, (610, 260), (500, 340), ink: .black),
     item(.rect, (480, 40), (640, 130), ink: .red, size: 0),
     item(.roundRect, (670, 40), (860, 130), ink: .red, size: 3),
-    item(.text, (60, 250), (60, 250), ink: .red, text: "Вот тут ошибка"),
-    item(.text, (480, 240), (480, 240), ink: .yellow, text: "две\nстроки"),
-    item(.text, (250, 200), (250, 200), ink: .white, size: 0, text: "мелкий белый"),
+    item(.text, (60, 250), (60, 250), ink: .red, text: "The bug is here"),
+    item(.text, (480, 240), (480, 240), ink: .yellow, text: "two\nlines"),
+    item(.text, (250, 200), (250, 200), ink: .white, size: 0, text: "small white"),
 ]
 let fake = fakeScreenshot()
 savePNG(Renderer.flatten(fake, demo)!, "demo.png")
@@ -547,7 +547,7 @@ canvas.setInk(.red)
 drag((380, 180), (230, 400))
 key(23)
 click(60, 250)
-canvas.editor?.insertText("Вот тут ошибка", replacementRange: NSRange(location: NSNotFound, length: 0))
+canvas.editor?.insertText("The bug is here", replacementRange: NSRange(location: NSNotFound, length: 0))
 canvas.commitText()
 key(19)
 drag((500, 200), (760, 340))

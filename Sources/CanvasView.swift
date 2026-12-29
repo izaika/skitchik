@@ -170,9 +170,9 @@ final class CanvasView: NSView, NSTextViewDelegate {
     }
 
     private func drawHint() {
-        var text = "Скопируй скриншот (⌘⇧4) и нажми ⌘V"
+        var text = "Copy a screenshot (⌘⇧4) and press ⌘V"
         if !Clipboard.mayReadUnprompted(pasteboard) {
-            text += "\n\nЧтобы он подставлялся сам:\nSystem Settings → Privacy & Security →\n"
+            text += "\n\nTo have it inserted by itself:\nSystem Settings → Privacy & Security →\n"
                 + "Paste from Other Apps → Skitchik → Allow"
         }
         let style = NSMutableParagraphStyle()

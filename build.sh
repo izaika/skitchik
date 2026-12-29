@@ -1,7 +1,7 @@
 #!/bin/bash
-# ./build.sh               собрать и установить в /Applications
-# ./build.sh --no-install  только собрать в build/
-# ./build.sh test          проверки без интерфейса
+# ./build.sh               build and install into /Applications
+# ./build.sh --no-install  only build into build/
+# ./build.sh test          run the checks without showing any UI
 set -euo pipefail
 cd "$(dirname "$0")"
 flags=(-swift-version 5 -target "$(uname -m)-apple-macos14.0")
@@ -24,16 +24,16 @@ cp Info.plist "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
 
 if [[ "${1:-}" == "--no-install" ]]; then
-    echo "Собрано: $app"
+    echo "Built: $app"
     exit
 fi
 
 target=/Applications/Skitchik.app
-# Заменяем только свою сборку, а не чужое приложение с тем же именем.
+# Replace only our own build, never another app that has the same name.
 if [[ -e "$target" && "$(defaults read "$target/Contents/Info" CFBundleIdentifier 2>/dev/null)" != "local.skitchik" ]]; then
-    echo "$target уже занят другим приложением" >&2
+    echo "$target is taken by a different app" >&2
     exit 1
 fi
 rm -rf "$target"
 cp -R "$app" "$target"
-echo "Установлено: $target"
+echo "Installed: $target"

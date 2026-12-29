@@ -1,6 +1,6 @@
 import AppKit
 
-/// A round colour button.
+/// A round color button.
 final class SwatchButton: NSButton {
     let ink: Ink
     var isPicked = false { didSet { needsDisplay = true } }
@@ -13,7 +13,7 @@ final class SwatchButton: NSButton {
         title = ""
         isBordered = false
         refusesFirstResponder = true
-        toolTip = "\(ink.title) (Tab — следующий)"
+        toolTip = "\(ink.title) (Tab for the next color)"
         setAccessibilityLabel(ink.title)
     }
 
@@ -88,7 +88,7 @@ final class AppController: NSObject {
             tools.setLabel("\(i + 1)", forSegment: i)
             tools.setImageScaling(.scaleProportionallyDown, forSegment: i)
             tools.setWidth(54, forSegment: i)
-            tools.setToolTip("\(tool.title) — клавиша \(i + 1)", forSegment: i)
+            tools.setToolTip("\(tool.title) (key \(i + 1))", forSegment: i)
         }
         tools.controlSize = .large
         tools.target = self
@@ -100,15 +100,15 @@ final class AppController: NSObject {
         colors.spacing = 0
 
         let sizes = NSStackView(views: [
-            button("−", #selector(CanvasView.smaller(_:)), tip: "Тоньше и мельче (⌘−)"),
-            button("+", #selector(CanvasView.bigger(_:)), tip: "Толще и крупнее (⌘+)"),
+            button("−", #selector(CanvasView.smaller(_:)), tip: "Thinner and smaller (⌘−)"),
+            button("+", #selector(CanvasView.bigger(_:)), tip: "Thicker and larger (⌘+)"),
         ])
         sizes.spacing = 2
 
-        undoButton = button("", #selector(CanvasView.undo(_:)), tip: "Отменить (⌘Z)")
-        redoButton = button("", #selector(CanvasView.redo(_:)), tip: "Вернуть (⇧⌘Z)")
-        for (button, symbol, label) in [(undoButton, "arrow.uturn.backward", "Отменить"),
-                                        (redoButton, "arrow.uturn.forward", "Вернуть")] {
+        undoButton = button("", #selector(CanvasView.undo(_:)), tip: "Undo (⌘Z)")
+        redoButton = button("", #selector(CanvasView.redo(_:)), tip: "Redo (⇧⌘Z)")
+        for (button, symbol, label) in [(undoButton, "arrow.uturn.backward", "Undo"),
+                                        (redoButton, "arrow.uturn.forward", "Redo")] {
             button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
             button.imagePosition = .imageOnly
             button.setAccessibilityLabel(label)
@@ -116,7 +116,7 @@ final class AppController: NSObject {
         let steps = NSStackView(views: [undoButton, redoButton])
         steps.spacing = 2
 
-        let copy = button("Копировать ⌘C", #selector(CanvasView.copy(_:)), tip: "Скопировать картинку и закрыть")
+        let copy = button("Copy ⌘C", #selector(CanvasView.copy(_:)), tip: "Copy the picture and quit")
 
         let bar = NSStackView(views: [steps, tools, colors, sizes, NSView(), copy])
         bar.spacing = 14
@@ -219,29 +219,29 @@ final class AppController: NSObject {
         }
 
         let app = submenu("Skitchik")
-        add(app, "Скрыть Skitchik", #selector(NSApplication.hide(_:)), "h")
-        add(app, "Завершить Skitchik", #selector(NSApplication.terminate(_:)), "q")
+        add(app, "Hide Skitchik", #selector(NSApplication.hide(_:)), "h")
+        add(app, "Quit Skitchik", #selector(NSApplication.terminate(_:)), "q")
 
-        let file = submenu("Файл")
-        add(file, "Закрыть", #selector(NSWindow.performClose(_:)), "w")
+        let file = submenu("File")
+        add(file, "Close", #selector(NSWindow.performClose(_:)), "w")
 
         // Actions go to whatever has focus: the picture, or the label being typed.
-        let edit = submenu("Правка")
-        add(edit, "Отменить", #selector(CanvasView.undo(_:)), "z")
-        add(edit, "Вернуть", #selector(CanvasView.redo(_:)), "z", [.command, .shift])
+        let edit = submenu("Edit")
+        add(edit, "Undo", #selector(CanvasView.undo(_:)), "z")
+        add(edit, "Redo", #selector(CanvasView.redo(_:)), "z", [.command, .shift])
         edit.addItem(.separator())
-        add(edit, "Вырезать", #selector(NSText.cut(_:)), "x")
-        add(edit, "Копировать", #selector(NSText.copy(_:)), "c")
-        add(edit, "Вставить", #selector(NSText.paste(_:)), "v")
-        add(edit, "Удалить", #selector(NSText.delete(_:)), "")
-        add(edit, "Выделить всё", #selector(NSText.selectAll(_:)), "a")
+        add(edit, "Cut", #selector(NSText.cut(_:)), "x")
+        add(edit, "Copy", #selector(NSText.copy(_:)), "c")
+        add(edit, "Paste", #selector(NSText.paste(_:)), "v")
+        add(edit, "Delete", #selector(NSText.delete(_:)), "")
+        add(edit, "Select All", #selector(NSText.selectAll(_:)), "a")
 
-        let view = submenu("Вид")
-        add(view, "Крупнее", #selector(CanvasView.bigger(_:)), "=")
-        let plus = add(view, "Крупнее", #selector(CanvasView.bigger(_:)), "+")
+        let view = submenu("View")
+        add(view, "Bigger", #selector(CanvasView.bigger(_:)), "=")
+        let plus = add(view, "Bigger", #selector(CanvasView.bigger(_:)), "+")
         plus.isHidden = true
         plus.allowsKeyEquivalentWhenHidden = true
-        add(view, "Мельче", #selector(CanvasView.smaller(_:)), "-")
+        add(view, "Smaller", #selector(CanvasView.smaller(_:)), "-")
 
         return main
     }
